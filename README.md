@@ -29,6 +29,8 @@ Search also understands two forms meant for apps built on top of the plugin (Sou
 - `id:<identifier>` — exactly that archive.org item, so a show found some other way can be opened, played and
   favorited through the plugin (with its gain compensation and streaming quality).
 - `artists:Name One|Name Two|…` — those artists' shows (up to 40 names), the most downloaded first.
+- `places:City|City` — shows played in those places (archive.org's coverage field, such as "Milwaukee, WI"), up to
+  20, the most downloaded first.
 
 ## Now supporting the entire Live Music Archive
 

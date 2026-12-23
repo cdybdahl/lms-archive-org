@@ -919,6 +919,19 @@ sub searchHandler {
 		}
 	}
 
+	# "places:City|City": shows played in those places (archive.org's coverage field, "Milwaukee, WI"), the most
+	# downloaded first (up to 20 places)
+	if (defined $search && $search =~ /^\s*places:\s*(.+?)\s*$/) {
+		my @places = grep { length } map { my $n = $_; $n =~ s/["\\()]//g; $n =~ s/^\s+|\s+$//g; $n } split /\|/, $1;
+		splice @places, 20 if @places > 20;
+		if (@places) {
+			return showListHandler($client, $cb, $args, {
+				query => 'coverage:(' . join(' OR ', map { qq{"$_"} } @places) . ')',
+				sort  => 'downloads desc',
+			});
+		}
+	}
+
 	showListHandler($client, $cb, $args, {
 		query => qq{(title:($search) OR creator:($search) OR venue:($search))},
 		sort  => 'date asc',
