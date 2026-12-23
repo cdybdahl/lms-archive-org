@@ -270,8 +270,36 @@ sub handleFeed {
 				type => 'link',
 				url  => \&favoritesHandler,
 			},
+			# added after the others, so the menu positions apps already use (Favorites is the 8th) stay where they were
+			{
+				name => cstring($client, 'PLUGIN_ARCHIVELMA_ON_THIS_DAY'),
+				type => 'link',
+				url  => \&onThisDayHandler,
+			},
+			{
+				name        => cstring($client, 'PLUGIN_ARCHIVELMA_MOST_POPULAR'),
+				type        => 'link',
+				url         => \&showListHandler,
+				passthrough => [ { sort => 'downloads desc' } ],
+			},
+			{
+				name        => cstring($client, 'PLUGIN_ARCHIVELMA_POPULAR_MONTH'),
+				type        => 'link',
+				url         => \&showListHandler,
+				passthrough => [ { sort => 'month desc' } ],
+			},
 		],
 	});
+}
+
+# Shows played on today's date in any year, the most downloaded first.
+sub onThisDayHandler {
+	my ($client, $cb, $args) = @_;
+	my @now = localtime;
+	my $md  = sprintf('-%02d-%02d', $now[4] + 1, $now[3]);
+	# plain dates, not one-day ranges: with several collections OR'd in, the ranges made the URL too long (HTTP 400)
+	my $q   = 'date:(' . join(' OR ', map { "$_$md" } 1950 .. ($now[5] + 1900)) . ')';
+	showListHandler($client, $cb, $args, { query => $q, sort => 'downloads desc' });
 }
 
 sub listenLaterHandler {
@@ -872,6 +900,24 @@ sub _phrase {
 sub searchHandler {
 	my ($client, $cb, $args) = @_;
 	my $search = $args->{search};
+
+	# "id:<identifier>": exactly that show, so an app that found a show some other way (archive.org's own search,
+	# a link) can open, play and favorite it through here
+	if (defined $search && $search =~ /^\s*id:\s*([A-Za-z0-9._-]{1,120})\s*$/) {
+		return showListHandler($client, $cb, $args, { query => qq{identifier:"$1"} });
+	}
+
+	# "artists:A|B|C": those artists' shows, the most downloaded first (up to 40 names)
+	if (defined $search && $search =~ /^\s*artists:\s*(.+?)\s*$/) {
+		my @names = grep { length } map { my $n = $_; $n =~ s/["\\()]//g; $n =~ s/^\s+|\s+$//g; $n } split /\|/, $1;
+		splice @names, 40 if @names > 40;
+		if (@names) {
+			return showListHandler($client, $cb, $args, {
+				query => 'creator:(' . join(' OR ', map { qq{"$_"} } @names) . ')',
+				sort  => 'downloads desc',
+			});
+		}
+	}
 
 	showListHandler($client, $cb, $args, {
 		query => qq{(title:($search) OR creator:($search) OR venue:($search))},

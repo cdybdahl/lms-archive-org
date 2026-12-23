@@ -14,6 +14,22 @@ Year/Artist/Venue, Recently Added, and Random Show all transparently span everyt
 added, since each is just one archive.org query with the collections OR'd together. There's no
 local index or scheduled sync to keep in sync; every browse action queries archive.org live.
 
+## On This Day, Most Popular, Popular This Month (v1.38)
+
+Three more ways in, after Favorites in the menu (so the positions earlier menus already had stay put):
+
+- **On This Day** — shows played on today's date in any year, the most downloaded first.
+- **Most Popular** — the most downloaded shows of all time.
+- **Popular This Month** — the most downloaded this month.
+
+All three span the collections you've set, like everything else.
+
+Search also understands two forms meant for apps built on top of the plugin (Soundsquatch uses them):
+
+- `id:<identifier>` — exactly that archive.org item, so a show found some other way can be opened, played and
+  favorited through the plugin (with its gain compensation and streaming quality).
+- `artists:Name One|Name Two|…` — those artists' shows (up to 40 names), the most downloaded first.
+
 ## Now supporting the entire Live Music Archive
 
 You can add the whole [Live Music Archive](https://archive.org/details/etree) (`etree`) — not
